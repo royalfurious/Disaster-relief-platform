@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#140e0e">
+    <meta name="description" content="Disaster Relief Coordination Platform - Real-time disaster management and relief coordination">
+    <meta name="keywords" content="disaster relief, emergency response, disaster management">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Disaster Relief Coordination Platform">
+    <meta property="og:description" content="Real-time disaster management platform">
+    <meta property="og:image" content="/favicon.svg">
+    
+    <title>Disaster Relief Coordination Platform</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Add Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+    <!-- Add Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#gradient1)"/>
+                        <path d="M2 17L12 22L22 17" stroke="url(#gradient2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="url(#gradient2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#dc2626"/>
+                                <stop offset="1" stop-color="#f97316"/>
+                            </linearGradient>
+                            <linearGradient id="gradient2" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#dc2626"/>
+                                <stop offset="1" stop-color="#f97316"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">
+                    <span class="logo-word-1">Disaster</span><span class="logo-word-2">Relief</span>
+                </span>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <nav class="main-nav" id="main-nav">
+                <a href="#" onclick="showSection('dashboard'); closeMobileMenu(); return false;" class="nav-link">Dashboard</a>
+                <a href="#" onclick="showSection('alerts'); closeMobileMenu(); return false;" class="nav-link">Alerts</a>
+                <a href="#" onclick="showSection('map'); closeMobileMenu(); return false;" class="nav-link">Map</a>
+                <a href="#" onclick="showSection('report-incident'); closeMobileMenu(); return false;" class="nav-link">Report</a>
+                <a href="#" onclick="showSection('request-help'); closeMobileMenu(); return false;" class="nav-link">Help</a>
+                <a href="#" onclick="showSection('volunteer'); closeMobileMenu(); return false;" class="nav-link">Volunteer</a>
+                <a href="#" onclick="showSection('resources'); closeMobileMenu(); return false;" class="nav-link">Resources</a>
+                <a href="#" onclick="showSection('disaster-guide'); closeMobileMenu(); return false;" class="nav-link mobile-only">Guide</a>
+                <a href="#" onclick="showSection('weather'); closeMobileMenu(); return false;" class="nav-link mobile-only">Weather</a>
+                <a href="#" onclick="showSection('emergency-contacts'); closeMobileMenu(); return false;" class="nav-link mobile-only">Contacts</a>
+                <div class="nav-dropdown desktop-only">
+                    <a href="#" class="nav-link">More ▼</a>
+                    <div class="dropdown-content">
+                        <a href="#" onclick="showSection('disaster-guide'); return false;">Disaster Guide</a>
+                        <a href="#" onclick="showSection('weather'); return false;">Weather</a>
+                        <a href="#" onclick="showSection('messages'); return false;">Messages</a>
+                        <a href="#" onclick="showSection('statistics'); return false;">Statistics</a>
+                        <a href="#" onclick="showSection('emergency-contacts'); return false;">Emergency Contacts</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" onclick="logoutUser(); return false;" class="dropdown-logout" id="dropdown-logout" style="display:none;">Logout</a>
+                    </div>
+                </div>
+                <a href="#" id="admin-link" onclick="showSection('admin'); closeMobileMenu(); return false;" class="nav-link" style="display:none;">Admin</a>
+                <a href="#" onclick="logoutUser(); closeMobileMenu(); return false;" class="nav-link mobile-logout" id="mobile-logout" style="display:none;">Logout</a>
+            </nav>
+            <div class="header-right">
+                <div id="user-info" class="user-info-container" style="display:none;">
+                    <div class="user-avatar">
+                        <span id="user-initial"></span>
+                    </div>
+                    <div class="user-name-display">
+                        <span id="user-name"></span>
+                        <span id="user-role" class="role-badge"></span>
+                    </div>
+                </div>
+                <div id="login-link">
+                    <button onclick="showSection('login')" class="user-icon-btn" title="Sign In">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M4 21C4 17.134 7.582 14 12 14C16.418 14 20 17.134 20 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Login Section -->
+        <section id="login" class="active">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <h2>Login</h2>
+                    <form id="login-form">
+                        <input type="email" id="login-email" placeholder="Email" required>
+                        <input type="password" id="login-password" placeholder="Password" required>
+                        <button type="submit">Login</button>
+                    </form>
+                    <p>Don't have an account? <a href="#" onclick="showSection('register')">Register here</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register Section -->
+        <section id="register">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <h2>Register</h2>
+                    <form id="register-form">
+                        <input type="text" id="register-name" placeholder="Full Name" required>
+                        <input type="email" id="register-email" placeholder="Email" required>
+                        <input type="password" id="register-password" placeholder="Password (min 6 chars)" required>
+                        <select id="register-role" required>
+                            <option value="">Select Role</option>
+                            <option value="citizen">Citizen</option>
+                            <option value="volunteer">Volunteer</option>
+                            <option value="coordinator">Coordinator</option>
+                        </select>
+                        <button type="submit">Register</button>
+                    </form>
+                    <p>Already have an account? <a href="#" onclick="showSection('login')">Login here</a></p>
+                </div>
+            </div>
+        </section>
+        <section id="dashboard" class="active">
+            <h2>Live Dashboard</h2>
+            <div class="stats-container">
+                <div class="stat-box">
+                    <h3>Active Incidents</h3>
+                    <p id="active-incidents">0</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Help Requests</h3>
+                    <p id="help-requests">0</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Available Volunteers</h3>
+                    <p id="available-volunteers">0</p>
+                </div>
+            </div>
+            <div id="incidents-list">
+                <h3>Recent Incidents</h3>
+                <div id="incidents-container"></div>
+            </div>
+        </section>
+
+        <!-- Add SOS Button -->
+        <div class="sos-container">
+            <button id="sos-button" onclick="triggerSOS()">SOS EMERGENCY</button>
+        </div>
+
+        <!-- Add new sections after dashboard section -->
+        <section id="alerts">
+            <h2>Real-Time Alerts</h2>
+            <div class="alerts-container">
+                <div class="alert-filters">
+                    <select id="alert-severity">
+                        <option value="all">All Severities</option>
+                        <option value="low">Low</option>
+                        <option value="severe">Severe</option>
+                        <option value="high">High</option>
+                    </select>
+                    <button onclick="shareAlert()">Share Current Alerts</button>
+                </div>
+                <div id="alerts-list"></div>
+            </div>
+        </section>
+
+        <section id="disaster-guide">
+            <h2>Disaster Safety Guide</h2>
+            <div class="guide-container">
+                <div class="disaster-type-selector">
+                    <button onclick="showGuide('earthquake')">Earthquake</button>
+                    <button onclick="showGuide('flood')">Flood</button>
+                    <button onclick="showGuide('fire')">Fire</button>
+                    <button onclick="showGuide('hurricane')">Hurricane</button>
+                </div>
+                <div id="guide-content"></div>
+            </div>
+        </section>
+
+        <section id="weather">
+            <h2>Weather & Environmental Updates</h2>
+            <div class="weather-container">
+                <div class="current-weather">
+                    <h3>Current Weather</h3>
+                    <div id="weather-data">
+                        <p>Loading weather data...</p>
+                    </div>
+                </div>
+                <div class="environmental-indicators">
+                    <div class="indicator">
+                        <h4>UV Index</h4>
+                        <p id="uv-index">Loading...</p>
+                    </div>
+                    <div class="indicator">
+                        <h4>Humidity</h4>
+                        <p id="humidity">Loading...</p>
+                    </div>
+                    <div class="indicator">
+                        <h4>Wind Speed</h4>
+                        <p id="wind-speed">Loading...</p>
+                    </div>
+                    <div class="indicator">
+                        <h4>Air Quality</h4>
+                        <p id="aqi">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="map">
+            <h2>Disaster Impact Map</h2>
+            <div id="map-container"></div>
+            <div class="map-legend">
+                <h4>Legend</h4>
+                <div class="legend-item">
+                    <span class="marker red"></span> Active Incidents
+                </div>
+                <div class="legend-item">
+                    <span class="marker yellow"></span> Help Requests
+                </div>
+                <div class="legend-item">
+                    <span class="marker green"></span> Available Volunteers
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Incident Section -->
+        <section id="report-incident">
+            <h2>Report your Incident</h2>
+            <input type="text" id="search-input" placeholder="Search incidents..." onkeyup="searchIncidents()">
+            <form id="incident-form">
+                <input type="text" id="incident-title" placeholder="Incident Title" required>
+                <textarea id="incident-description" placeholder="Incident Description" required></textarea>
+                <input type="text" id="incident-location" placeholder="Location" required>
+                <select id="incident-type" required>
+                    <option value="">Select Incident Type</option>
+                    <option value="flood">Flood</option>
+                    <option value="earthquake">Earthquake</option>
+                    <option value="fire">Fire</option>
+                    <option value="hurricane">Hurricane</option>
+                    <option value="other">Other</option>
+                </select>
+                <button type="submit">Submit Report</button>
+                <button type="button" onclick="exportData('json')">Export as JSON</button>
+                <button type="button" onclick="exportData('csv')">Export as CSV</button>
+            </form>
+        </section>
+
+        <!-- Resources Section -->
+        <section id="resources">
+            <h2>Resource Management</h2>
+            <form id="resource-form">
+                <input type="text" id="resource-name" placeholder="Resource Name" required>
+                <input type="number" id="resource-quantity" placeholder="Quantity" required>
+                <input type="text" id="resource-location" placeholder="Location" required>
+                <button type="button" onclick="addResource()">Add Resource</button>
+            </form>
+            <h3>Available Resources</h3>
+            <div id="resources-list"></div>
+        </section>
+
+        <!-- Messages Section -->
+        <section id="messages">
+            <h2>Team Messaging</h2>
+            <div class="messaging-container">
+                <input type="text" id="sender-name" placeholder="Your Name" required>
+                <div class="message-input-wrapper">
+                    <input type="text" id="message-input" placeholder="Type your message...">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+                <div id="messages-list" class="messages-list"></div>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section id="statistics">
+            <h2>Statistics & Analytics</h2>
+            <div id="statistics-content"></div>
+        </section>
+
+        <!-- Emergency Contacts Section -->
+        <section id="emergency-contacts">
+            <h2>Emergency Contacts</h2>
+            <div id="emergency-contacts-list"></div>
+        </section>
+
+        <!-- Request Help Section -->
+        <section id="request-help">
+            <h2>Request Help</h2>
+            <form id="help-form">
+                <input type="text" id="help-title" placeholder="Help Request Title" required>
+                <textarea id="help-description" placeholder="Describe what help you need" required></textarea>
+                <input type="text" id="help-location" placeholder="Location" required>
+                <select id="help-type" required>
+                    <option value="">Select Help Type</option>
+                    <option value="medical">Medical</option>
+                    <option value="shelter">Shelter</option>
+                    <option value="food">Food & Water</option>
+                    <option value="rescue">Rescue</option>
+                    <option value="other">Other</option>
+                </select>
+                <button type="submit">Submit Request</button>
+            </form>
+        </section>
+
+        <!-- Volunteer Section -->
+        <section id="volunteer">
+            <h2>Volunteer Registration</h2>
+            <form id="volunteer-form">
+                <input type="text" id="volunteer-name" placeholder="Full Name" required>
+                <input type="email" id="volunteer-email" placeholder="Email" required>
+                <input type="tel" id="volunteer-phone" placeholder="Phone Number" required>
+                <select id="volunteer-skills" multiple required>
+                    <option value="medical">Medical Skills</option>
+                    <option value="rescue">Rescue Operations</option>
+                    <option value="logistics">Logistics</option>
+                    <option value="communication">Communication</option>
+                    <option value="transport">Transportation</option>
+                </select>
+                <button type="submit">Register as Volunteer</button>
+            </form>
+        </section>
+
+        <!-- Admin Dashboard (admins only) -->
+        <section id="admin">
+            <h2>Admin Dashboard</h2>
+            <div class="admin-container">
+                <div class="admin-stats">
+                    <div class="admin-stat">
+                        <h4>Total Users</h4>
+                        <p id="admin-total-users">0</p>
+                    </div>
+                    <div class="admin-stat">
+                        <h4>Pending Incidents</h4>
+                        <p id="admin-pending-incidents">0</p>
+                    </div>
+                    <div class="admin-stat">
+                        <h4>Active Volunteers</h4>
+                        <p id="admin-active-volunteers">0</p>
+                    </div>
+                </div>
+
+                <div class="admin-section">
+                    <h3>Incident Verification</h3>
+                    <div id="admin-incidents-list"></div>
+                </div>
+
+                <div class="admin-section">
+                    <h3>User Management</h3>
+                    <div id="admin-users-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Firebase Module -->
+    <script type="module" src="firebase.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="auth.js?v=7"></script>
+    <script src="app.js?v=7"></script>
+    <script src="chatbot.js?v=17"></script>
+    <script>
+        // Fully disable service workers/cache to avoid stale JS issues during auth testing
+        (async () => {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    regs.forEach(r => r.unregister());
+                }
+                if (window.caches) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                console.log('✅ Service workers and caches cleared/disabled for testing');
+            } catch (err) {
+                console.warn('Cleanup failed:', err);
+            }
+        })();
+    </script>
+
+    <!-- Emergency Support Center Widget -->
+    <div id="chatbot-toggle" class="support-toggle" role="button" tabindex="0" aria-label="Emergency Support" title="Emergency Support">
+        <span class="support-icon">📞</span>
+        <span class="status-indicator"></span>
+    </div>
+    
+    <div id="chatbot-container" class="support-container">
+        <div class="support-header">
+            <div class="support-header-info">
+                <div class="support-badge">
+                    <div class="badge-icon"></div>
+                </div>
+                <div class="support-header-text">
+                    <h3>Emergency Support</h3>
+                    <span class="support-status">Online • Always Available</span>
+                </div>
+            </div>
+            <div class="support-header-actions">
+                <button class="support-reset-btn" onclick="resetChatbot()" title="Start Over">
+                    <span class="reset-icon">↻</span>
+                </button>
+                <button class="support-close-btn" onclick="closeChatbot()" title="Close Chat">
+                    <span class="close-icon">×</span>
+                </button>
+            </div>
+        </div>
+        
+        <div id="chatbot-messages" class="support-messages">
+            <div class="welcome-section">
+                <div class="welcome-icon">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="white">
+                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                    </svg>
+                </div>
+                <h4>Emergency Coordination Center</h4>
+                <p>How can we assist you today? Select an option below or describe your situation.</p>
+            </div>
+            
+            <div class="quick-actions">
+                <button onclick="quickReply('I need to report an emergency incident')" class="quick-action-btn emergency">
+                    <div class="action-icon">🚨</div>
+                    <div class="action-content">
+                        <span class="action-title">REPORT EMERGENCY</span>
+                        <span class="action-desc">Report incidents</span>
+                    </div>
+                </button>
+                
+                <button onclick="quickReply('I need immediate help and assistance')" class="quick-action-btn help">
+                    <div class="action-icon">🆘</div>
+                    <div class="action-content">
+                        <span class="action-title">REQUEST HELP</span>
+                        <span class="action-desc">Get assistance</span>
+                    </div>
+                </button>
+                
+                <button onclick="quickReply('I want to volunteer for disaster response')" class="quick-action-btn volunteer">
+                    <div class="action-icon">🤝</div>
+                    <div class="action-content">
+                        <span class="action-title">VOLUNTEER</span>
+                        <span class="action-desc">Join relief efforts</span>
+                    </div>
+                </button>
+                
+                <button onclick="quickReply('I need information about emergency resources')" class="quick-action-btn resources">
+                    <div class="action-icon">📦</div>
+                    <div class="action-content">
+                        <span class="action-title">RESOURCES</span>
+                        <span class="action-desc">Find supplies</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+        
+        <div class="support-input-area">
+            <div class="input-wrapper">
+                <input type="text" id="chatbot-input" placeholder="Type your message..." class="support-input" onkeypress="if(event.key==='Enter')sendChatMessage()">
+                <button onclick="sendChatMessage()" class="support-send-btn" title="Send Message">
+                    <span class="send-icon" aria-hidden="true">➤</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 
